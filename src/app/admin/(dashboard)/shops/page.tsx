@@ -1,15 +1,12 @@
-export default function StaffShopsPage() {
+import { shopsProvider } from "@/lib/providers";
+import { ShopsAdmin } from "./shops-admin";
+
+export default async function StaffShopsPage() {
+  const shops = await shopsProvider.list();
+
   return (
-    <div>
-      <h1
-        className="text-[32px] tracking-tight text-[var(--ink)]"
-        style={{ fontFamily: "var(--font-display), Georgia, serif", fontWeight: 800 }}
-      >
-        Shops
-      </h1>
-      <p className="mt-2 text-[14px] text-[var(--warm-grey)]">
-        Manage every shop in the directory.
-      </p>
+    <div className="space-y-6 max-w-6xl">
+      <ShopsAdmin shops={shops} />
     </div>
   );
 }

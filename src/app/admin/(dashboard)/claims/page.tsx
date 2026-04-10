@@ -1,15 +1,15 @@
-export default function StaffClaimsPage() {
+import { claimsProvider, shopsProvider } from "@/lib/providers";
+import { ClaimsAdmin } from "./claims-admin";
+
+export default async function StaffClaimsPage() {
+  const [claims, shops] = await Promise.all([
+    claimsProvider.list(),
+    shopsProvider.list(),
+  ]);
+
   return (
-    <div>
-      <h1
-        className="text-[32px] tracking-tight text-[var(--ink)]"
-        style={{ fontFamily: "var(--font-display), Georgia, serif", fontWeight: 800 }}
-      >
-        Claims
-      </h1>
-      <p className="mt-2 text-[14px] text-[var(--warm-grey)]">
-        Owners and managers asking to take over their shop&apos;s listing.
-      </p>
+    <div className="space-y-6 max-w-4xl">
+      <ClaimsAdmin claims={claims} shops={shops} />
     </div>
   );
 }

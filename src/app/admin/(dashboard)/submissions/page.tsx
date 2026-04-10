@@ -1,15 +1,11 @@
-export default function StaffSubmissionsPage() {
+import { submissionsProvider } from "@/lib/providers";
+import { SubmissionsAdmin } from "./submissions-admin";
+
+export default async function StaffSubmissionsPage() {
+  const submissions = await submissionsProvider.list();
   return (
-    <div>
-      <h1
-        className="text-[32px] tracking-tight text-[var(--ink)]"
-        style={{ fontFamily: "var(--font-display), Georgia, serif", fontWeight: 800 }}
-      >
-        Submissions
-      </h1>
-      <p className="mt-2 text-[14px] text-[var(--warm-grey)]">
-        Shops readers think we should be writing about. Triage and decide.
-      </p>
+    <div className="space-y-6 max-w-4xl">
+      <SubmissionsAdmin submissions={submissions} />
     </div>
   );
 }
