@@ -206,21 +206,31 @@ export function ShopEditor({ mode }: Props) {
         ← All shops
       </Link>
 
-      <header>
-        <h1
-          className="text-[28px] tracking-tight text-[var(--ink)]"
-          style={{
-            fontFamily: "var(--font-display), Georgia, serif",
-            fontWeight: 800,
-          }}
-        >
-          {title}
-        </h1>
-        <p className="mt-1 text-[13px] text-[var(--warm-grey)]">
-          {mode.kind === "create"
-            ? "Add a new shop to the directory."
-            : "Edit this shop's listing."}
-        </p>
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1
+            className="text-[28px] tracking-tight text-[var(--ink)]"
+            style={{
+              fontFamily: "var(--font-display), Georgia, serif",
+              fontWeight: 800,
+            }}
+          >
+            {title}
+          </h1>
+          <p className="mt-1 text-[13px] text-[var(--warm-grey)]">
+            {mode.kind === "create"
+              ? "Add a new shop to the directory."
+              : "Edit this shop's listing."}
+          </p>
+        </div>
+        {mode.kind === "edit" && (
+          <Link
+            href={`/admin/shops/${mode.shop.id}/analytics`}
+            className="h-9 px-3 inline-flex items-center rounded-sm border border-[var(--sand)] bg-[var(--cream)] text-[13px] font-semibold text-[var(--ink)] hover:bg-[var(--sand)]/40"
+          >
+            View analytics
+          </Link>
+        )}
       </header>
 
       <section className="rounded-sm border border-[var(--sand)] bg-[var(--cream)] p-6 space-y-4">

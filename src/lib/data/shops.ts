@@ -7,8 +7,53 @@ import type { Shop } from "@/lib/types";
 //
 // Featured: 6 shops are flagged. Spread across regions.
 // Claimed: 8 shops are flagged as having an owner with claim access.
+//
+// Coordinates are plausible per-city points (close to city centre with a
+// small deterministic offset per shop so they don't stack on the map).
+// They are not survey-grade and don't correspond to the made-up street
+// addresses, but they sit in the right city for map purposes.
 
-export const SHOPS: Shop[] = [
+const SHOP_COORDS: Record<string, readonly [number, number]> = {
+  "shop-001": [51.5418, -0.0581], // London — Hackney
+  "shop-002": [51.5142, -0.1311], // London — Soho
+  "shop-003": [51.4615, -0.1147], // London — Brixton
+  "shop-004": [50.8225, -0.1372], // Brighton
+  "shop-005": [51.2802, 1.0789], // Canterbury
+  "shop-006": [51.3845, 1.3845], // Margate
+  "shop-007": [51.4624, -2.5895], // Bristol — Stokes Croft
+  "shop-008": [51.3837, -2.3617], // Bath
+  "shop-009": [50.7236, -3.5275], // Exeter
+  "shop-010": [52.4751, -1.8845], // Birmingham — Digbeth
+  "shop-011": [52.9536, -1.1505], // Nottingham
+  "shop-012": [52.6369, -1.1398], // Leicester
+  "shop-013": [53.4808, -2.2426], // Manchester
+  "shop-014": [53.4084, -2.9916], // Liverpool
+  "shop-015": [54.9783, -1.6178], // Newcastle upon Tyne
+  "shop-016": [55.9533, -3.1883], // Edinburgh
+  "shop-017": [55.8642, -4.2518], // Glasgow
+  "shop-018": [57.1497, -2.0943], // Aberdeen
+  "shop-019": [51.4816, -3.1791], // Cardiff
+  "shop-020": [51.6214, -3.9436], // Swansea
+  "shop-021": [52.4153, -4.0829], // Aberystwyth
+  "shop-022": [52.6309, 1.2974], // Norwich
+  "shop-023": [52.2053, 0.1218], // Cambridge
+  "shop-024": [51.5435, 0.6431], // Leigh-on-Sea
+};
+
+// Tiny per-shop deterministic jitter so multiple shops in the same city don't
+// stack exactly on top of each other. Each city only has one shop here, so
+// this is conservative — it's mostly defensive against future additions.
+function jitter(id: string): [number, number] {
+  let h = 0;
+  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0;
+  const lat = (((h % 41) - 20) / 4000); // ±0.005°
+  const lng = ((((h >> 7) % 41) - 20) / 4000);
+  return [lat, lng];
+}
+
+type ShopSeed = Omit<Shop, "latitude" | "longitude">;
+
+const RAW_SHOPS: ShopSeed[] = [
   // ── London ─────────────────────────────────────────────────────────
   {
     id: "shop-001",
@@ -730,3 +775,13 @@ export const SHOPS: Shop[] = [
     claimed: false,
   },
 ];
+
+export const SHOPS: Shop[] = RAW_SHOPS.map((s) => {
+  const base = SHOP_COORDS[s.id];
+  const [dLat, dLng] = jitter(s.id);
+  return {
+    ...s,
+    latitude: base[0] + dLat,
+    longitude: base[1] + dLng,
+  };
+});

@@ -4,9 +4,12 @@ import { requireStaffSession } from "@/lib/auth/session";
 import {
   claimsProvider,
   shopsProvider,
+  statsProvider,
   submissionsProvider,
 } from "@/lib/providers";
 import { StatusBadge } from "@/components/staff/status-badge";
+import { StarRating } from "@/components/directory/star-rating";
+import { regionLabel } from "@/lib/types";
 
 function greeting(): string {
   const hour = new Intl.DateTimeFormat("en-GB", {
@@ -40,12 +43,23 @@ interface ActivityItem {
 }
 
 export default async function DashboardPage() {
-  const [session, claims, submissions, shops] = await Promise.all([
+  const [session, claims, submissions, shops, stats] = await Promise.all([
     requireStaffSession(),
     claimsProvider.list(),
     submissionsProvider.list(),
     shopsProvider.list(),
+    statsProvider.list(),
   ]);
+
+  const statsByShop = new Map(stats.map((s) => [s.shopId, s]));
+  const viewsThisMonth = stats.reduce((sum, s) => sum + s.viewsThisMonth, 0);
+  const mostViewed = [...shops]
+    .map((shop) => ({ shop, stats: statsByShop.get(shop.id) }))
+    .filter((x) => (x.stats?.viewsThisWeek ?? 0) > 0)
+    .sort(
+      (a, b) => (b.stats?.viewsThisWeek ?? 0) - (a.stats?.viewsThisWeek ?? 0)
+    )
+    .slice(0, 5);
 
   const firstName = session.name.split(" ")[0] ?? session.name;
   const shopsById = new Map(shops.map((s) => [s.id, s]));
@@ -103,7 +117,7 @@ export default async function DashboardPage() {
       </header>
 
       {/* Stat cards */}
-      <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <section className="grid grid-cols-2 lg:grid-cols-5 gap-4">
         <StatCard
           label="Pending claims"
           value={pendingClaims}
@@ -116,6 +130,7 @@ export default async function DashboardPage() {
         />
         <StatCard label="Claimed shops" value={claimedShops} />
         <StatCard label="Total shops" value={totalShops} />
+        <StatCard label="Views this month" value={viewsThisMonth} />
       </section>
 
       {/* Recent activity */}
@@ -149,6 +164,59 @@ export default async function DashboardPage() {
                 </li>
               );
             })}
+          </ul>
+        )}
+      </section>
+
+      {/* Most viewed this week */}
+      <section>
+        <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--warm-grey)]">
+          Most viewed shops this week
+        </h2>
+        {mostViewed.length === 0 ? (
+          <p className="mt-4 text-[14px] text-[var(--warm-grey)]">
+            No views recorded this week yet.
+          </p>
+        ) : (
+          <ul className="mt-4 rounded-sm border border-[var(--sand)] bg-[var(--cream)] divide-y divide-[var(--sand)]">
+            {mostViewed.map(({ shop, stats }) => (
+              <li key={shop.id}>
+                <Link
+                  href={`/admin/shops/${shop.id}/analytics`}
+                  className="flex items-center gap-4 px-4 py-3 hover:bg-[var(--sand)]/40 transition-colors"
+                >
+                  <span
+                    className="flex-1 min-w-0 text-[14px] text-[var(--ink)] truncate"
+                    style={{
+                      fontFamily: "var(--font-display), Georgia, serif",
+                      fontWeight: 700,
+                    }}
+                  >
+                    {shop.name}
+                  </span>
+                  <span className="text-[12px] text-[var(--warm-grey)] w-28 truncate">
+                    {regionLabel(shop.region)}
+                  </span>
+                  <span className="flex items-center gap-1 w-24">
+                    {stats && stats.reviewCount > 0 ? (
+                      <>
+                        <StarRating value={stats.averageRating} size={12} />
+                        <span className="text-[11px] text-[var(--warm-grey)] tabular-nums">
+                          {stats.averageRating.toFixed(1)}
+                        </span>
+                      </>
+                    ) : (
+                      <span className="text-[11px] text-[var(--warm-grey)]">
+                        no reviews
+                      </span>
+                    )}
+                  </span>
+                  <span className="text-[14px] tabular-nums text-[var(--ink)] font-semibold w-12 text-right">
+                    {stats?.viewsThisWeek ?? 0}
+                  </span>
+                </Link>
+              </li>
+            ))}
           </ul>
         )}
       </section>

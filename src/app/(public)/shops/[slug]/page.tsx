@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { shopsProvider } from "@/lib/providers";
+import { reviewsProvider, shopsProvider } from "@/lib/providers";
 import {
   formatOpeningHours,
   genreLabel,
@@ -9,6 +9,9 @@ import {
 } from "@/lib/types";
 import { ShopImage } from "@/components/directory/shop-image";
 import { ShopCard } from "@/components/directory/shop-card";
+import { ReviewsBlock } from "./reviews/reviews-block";
+import { ShopDetailMap } from "./detail-map";
+import { ShopViewTracker } from "./view-tracker";
 
 export default async function ShopDetailPage({
   params,
@@ -19,7 +22,13 @@ export default async function ShopDetailPage({
   const shop = await shopsProvider.getBySlug(slug);
   if (!shop) notFound();
 
-  const all = await shopsProvider.list();
+  const [all, reviews] = await Promise.all([
+    shopsProvider.list(),
+    reviewsProvider.getByShopId(shop.id),
+  ]);
+  const approvedReviews = reviews
+    .filter((r) => r.status === "approved")
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
   // Related: up to 3 shops that either share the region or share at
   // least one genre. Prefer same-region matches first.
@@ -42,6 +51,7 @@ export default async function ShopDetailPage({
 
   return (
     <article>
+      <ShopViewTracker shopId={shop.id} />
       {/* Hero band */}
       <section className="relative">
         <ShopImage id={shop.id} name={shop.name} size="hero" className="h-[300px] md:h-[400px]" />
@@ -211,20 +221,11 @@ export default async function ShopDetailPage({
               <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--warm-grey)]">
                 Visit
               </h3>
-              <div
-                className="mt-4 relative w-full overflow-hidden rounded-sm border border-[var(--sand)] bg-[var(--sand)]/60"
-                style={{ aspectRatio: "4 / 3" }}
-              >
-                <span
-                  className="absolute inset-0 flex items-center justify-center text-[20px] text-[var(--warm-grey)]"
-                  style={{
-                    fontFamily: "var(--font-display), Georgia, serif",
-                    fontWeight: 700,
-                  }}
-                >
-                  Map
-                </span>
-              </div>
+              <ShopDetailMap
+                latitude={shop.latitude}
+                longitude={shop.longitude}
+                shopName={shop.name}
+              />
               <p className="mt-4 text-[13px] leading-relaxed text-[var(--ink)]">
                 {a.line1}
                 {a.line2 ? (
@@ -236,12 +237,14 @@ export default async function ShopDetailPage({
                 <br />
                 {a.city}, {a.postcode}
               </p>
-              <button
-                type="button"
+              <a
+                href={`https://www.openstreetmap.org/directions?from=&to=${shop.latitude}%2C${shop.longitude}`}
+                target="_blank"
+                rel="noreferrer"
                 className="mt-4 inline-flex w-full items-center justify-center h-10 rounded-sm border border-[var(--oxblood)] text-[var(--oxblood)] hover:bg-[var(--oxblood)]/5 text-[13px] font-semibold"
               >
                 Get directions →
-              </button>
+              </a>
             </div>
 
             <div className="rounded-sm border border-[var(--sand)] bg-[var(--cream)] p-5">
@@ -285,6 +288,12 @@ export default async function ShopDetailPage({
             </div>
           </aside>
         </div>
+
+        <ReviewsBlock
+          shopId={shop.id}
+          shopName={shop.name}
+          reviews={approvedReviews}
+        />
 
         {/* Related shops */}
         {related.length > 0 && (

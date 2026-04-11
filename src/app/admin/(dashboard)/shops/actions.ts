@@ -60,7 +60,9 @@ function validate(input: ShopFormInput): string | null {
   return null;
 }
 
-function buildPayload(input: ShopFormInput): Omit<Shop, "id"> {
+type ShopPayload = Omit<Shop, "id" | "latitude" | "longitude">;
+
+function buildPayload(input: ShopFormInput): ShopPayload {
   return {
     slug: input.slug.trim(),
     name: input.name.trim(),
@@ -86,12 +88,16 @@ function buildPayload(input: ShopFormInput): Omit<Shop, "id"> {
   };
 }
 
+// Default coordinates for newly-created shops: somewhere central in the UK.
+// Real coordinates can be filled in later (Phase 7 will add a map picker).
+const DEFAULT_COORDS = { latitude: 54.0, longitude: -2.5 };
+
 export async function createShopAction(input: ShopFormInput) {
   const err = validate(input);
   if (err) throw new Error(err);
   // Fill slug from name if blank
   if (!input.slug.trim()) input.slug = slugify(input.name);
-  await shopsProvider.create(buildPayload(input));
+  await shopsProvider.create({ ...buildPayload(input), ...DEFAULT_COORDS });
   revalidateAll();
   redirect("/admin/shops");
 }
@@ -99,6 +105,7 @@ export async function createShopAction(input: ShopFormInput) {
 export async function updateShopAction(id: string, input: ShopFormInput) {
   const err = validate(input);
   if (err) throw new Error(err);
+  // Existing lat/lng is preserved because we pass a partial that omits them.
   const updated = await shopsProvider.update(id, buildPayload(input));
   if (!updated) throw new Error("Shop not found.");
   revalidateAll();

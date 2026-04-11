@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ShopImage } from "./shop-image";
+import { SaveShopButton } from "./save-shop-button";
 import { genreLabel, regionLabel } from "@/lib/types";
 import type { Shop } from "@/lib/types";
 
@@ -20,6 +21,7 @@ export function ShopCard({ shop }: Props) {
     >
       <div className="relative">
         <ShopImage id={shop.id} name={shop.name} />
+        <SaveShopButton shopId={shop.id} />
         <div className="absolute bottom-2 left-2 right-2 flex flex-wrap gap-1.5 pointer-events-none">
           {shop.genres.slice(0, 3).map((g) => (
             <span

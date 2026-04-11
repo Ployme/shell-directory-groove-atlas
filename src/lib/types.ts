@@ -111,6 +111,35 @@ export interface Shop {
   yearOpened?: number;
   featured: boolean;
   claimed: boolean;
+  latitude: number;
+  longitude: number;
+}
+
+export interface ShopReview {
+  id: string;
+  shopId: string;
+  reviewerName: string;
+  reviewerEmail: string; // stored for moderation but never displayed
+  rating: number; // 1-5
+  title: string;
+  body: string;
+  visitedAt?: string; // optional "when did you visit"
+  status: "pending" | "approved" | "rejected" | "flagged";
+  createdAt: string;
+  moderatedAt?: string;
+  moderatedBy?: string; // staff user id
+  moderatorReason?: string;
+  adminNotes?: string;
+}
+
+export interface ShopStats {
+  shopId: string;
+  totalViews: number;
+  viewsThisMonth: number;
+  viewsThisWeek: number;
+  lastViewedAt: string;
+  reviewCount: number; // denormalized for dashboard display
+  averageRating: number; // denormalized, 0 if no reviews
 }
 
 export interface Claim {

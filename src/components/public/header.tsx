@@ -10,16 +10,19 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { useSavedShops } from "@/components/directory/saved-shops-context";
 
 const NAV = [
   { href: "/shops", label: "Shops" },
   { href: "/regions", label: "Regions" },
+  { href: "/map", label: "Map" },
   { href: "/genres", label: "Genres" },
   { href: "/about", label: "About" },
 ] as const;
 
 export function PublicHeader() {
   const [open, setOpen] = useState(false);
+  const { savedCount } = useSavedShops();
 
   return (
     <header className="sticky top-0 z-40 h-[72px] bg-[var(--cream)] border-b border-[var(--sand)]">
@@ -68,6 +71,15 @@ export function PublicHeader() {
                     {n.label}
                   </Link>
                 ))}
+                {savedCount > 0 && (
+                  <Link
+                    href="/saved"
+                    onClick={() => setOpen(false)}
+                    className="px-3 py-2 rounded-sm text-[15px] font-medium text-[var(--ink)] hover:bg-[var(--sand)]"
+                  >
+                    Saved ({savedCount})
+                  </Link>
+                )}
                 <Link
                   href="/submit"
                   onClick={() => setOpen(false)}
@@ -105,13 +117,26 @@ export function PublicHeader() {
           ))}
         </nav>
 
-        {/* Submit a shop */}
-        <Link
-          href="/submit"
-          className="hidden md:inline-flex items-center text-[13px] font-medium text-[var(--ink)] hover:text-[var(--oxblood)] transition-colors"
-        >
-          Submit a shop →
-        </Link>
+        {/* Right cluster: Saved + Submit */}
+        <div className="hidden md:flex items-center gap-5">
+          {savedCount > 0 && (
+            <Link
+              href="/saved"
+              className="inline-flex items-center text-[13px] font-medium text-[var(--ink)] hover:text-[var(--oxblood)] transition-colors"
+            >
+              Saved{" "}
+              <span className="ml-1 tabular-nums text-[var(--warm-grey)]">
+                ({savedCount})
+              </span>
+            </Link>
+          )}
+          <Link
+            href="/submit"
+            className="inline-flex items-center text-[13px] font-medium text-[var(--ink)] hover:text-[var(--oxblood)] transition-colors"
+          >
+            Submit a shop →
+          </Link>
+        </div>
       </div>
     </header>
   );

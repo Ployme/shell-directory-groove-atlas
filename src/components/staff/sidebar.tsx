@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   LogOut,
   Mail,
+  MessageSquare,
   Store,
 } from "lucide-react";
 import {
@@ -38,6 +39,12 @@ const ALL_NAV = [
     href: "/admin/claims",
     label: "Claims",
     icon: Mail,
+    roles: ["curator", "editor"] as StaffRole[],
+  },
+  {
+    href: "/admin/reviews",
+    label: "Reviews",
+    icon: MessageSquare,
     roles: ["curator", "editor"] as StaffRole[],
   },
   {
